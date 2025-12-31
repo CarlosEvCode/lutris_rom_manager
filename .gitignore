@@ -38,6 +38,9 @@ Thumbs.db
 # Config files (contienen API keys)
 config.json
 
+# Release notes
+release.md
+
 # Test coverage
 .coverage
 htmlcov/
