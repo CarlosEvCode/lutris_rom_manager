@@ -21,6 +21,7 @@ ENV/
 # Build artifacts - AppImage
 AppDir/
 *.AppImage
+*.AppImage.sha256
 appimagetool-*.AppImage
 
 # Distribution / packaging

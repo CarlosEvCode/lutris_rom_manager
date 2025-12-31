@@ -5,7 +5,7 @@
 set -e
 
 APP_NAME="Lutris-ROM-Manager"
-VERSION="1.0.0"
+VERSION="1.0.1"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  Building ${APP_NAME} v${VERSION}"
