@@ -1,0 +1,89 @@
+version: 1
+
+AppDir:
+  path: ./AppDir
+  
+  app_info:
+    id: com.lutris.rommanager
+    name: Lutris ROM Manager
+    icon: lutris-rom-manager
+    version: 1.0.0
+    exec: usr/bin/python3
+    exec_args: "$APPDIR/usr/bin/lutris-rom-manager.py $@"
+
+  apt:
+    arch: amd64
+    sources:
+      - sourceline: 'deb [arch=amd64] http://archive.ubuntu.com/ubuntu/ focal main restricted universe multiverse'
+        key_url: 'http://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3b4fe6acc0b21f32'
+    
+    include:
+      - python3
+      - python3-tk
+      - python3-pil
+      - python3-pil.imagetk
+      - libx11-6
+      - libxext6
+      - libxrender1
+      - libxinerama1
+      - libxi6
+      - libxrandr2
+      - libxcursor1
+      - libxcomposite1
+      - libxdamage1
+      - libxfixes3
+      - libpango-1.0-0
+      - libcairo2
+      - libgdk-pixbuf2.0-0
+      - libgtk-3-0
+      - libglib2.0-0
+      - libfontconfig1
+      - libfreetype6
+
+    exclude:
+      - humanity-icon-theme
+      - hicolor-icon-theme
+      - adwaita-icon-theme
+      - ubuntu-mono
+
+  files:
+    include:
+      - usr/bin/python3
+      - usr/lib/python3*
+      
+    exclude:
+      - usr/share/man
+      - usr/share/doc/*/README.*
+      - usr/share/doc/*/changelog.*
+      - usr/share/doc/*/NEWS.*
+      - usr/share/doc/*/TODO.*
+
+  runtime:
+    env:
+      PYTHONHOME: '${APPDIR}/usr'
+      PYTHONPATH: '${APPDIR}/usr/lib/python3.8/site-packages:${APPDIR}/usr/lib/python3/dist-packages'
+      TCL_LIBRARY: '${APPDIR}/usr/share/tcltk/tcl8.6'
+      TK_LIBRARY: '${APPDIR}/usr/share/tcltk/tk8.6'
+      TKPATH: '${APPDIR}/usr/lib/x86_64-linux-gnu'
+
+  test:
+    fedora-30:
+      image: appimagecrafters/tests-env:fedora-30
+      command: "./AppRun"
+    debian-stable:
+      image: appimagecrafters/tests-env:debian-stable
+      command: "./AppRun"
+    archlinux-latest:
+      image: appimagecrafters/tests-env:archlinux-latest
+      command: "./AppRun"
+    centos-7:
+      image: appimagecrafters/tests-env:centos-7
+      command: "./AppRun"
+    ubuntu-xenial:
+      image: appimagecrafters/tests-env:ubuntu-xenial
+      command: "./AppRun"
+
+AppImage:
+  update-information: None
+  sign-key: None
+  arch: x86_64

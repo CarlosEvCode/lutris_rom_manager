@@ -1,0 +1,108 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║         LUTRIS ROM MANAGER - INSTRUCCIONES DE BUILD              ║
+║                    AppImage para Linux                             ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+📋 PREPARACIÓN
+─────────────────────────────────────────────────────────────────────
+
+1. Verificar sistema:
+   ./verify_build.sh
+
+2. Si hay errores de dependencias:
+   sudo apt install python3 python3-tk python3-pip
+
+─────────────────────────────────────────────────────────────────────
+
+🚀 CONSTRUCCIÓN RÁPIDA (Recomendado)
+─────────────────────────────────────────────────────────────────────
+
+   ./build_simple.sh
+
+   ⏱️  Tiempo: ~30 segundos
+   📦 Resultado: Lutris-ROM-Manager-1.0.0.AppImage (~50MB)
+   
+   Este método crea un AppImage que instala las dependencias Python
+   automáticamente en la primera ejecución del usuario.
+
+─────────────────────────────────────────────────────────────────────
+
+🔧 CONSTRUCCIÓN COMPLETA (Avanzado)
+─────────────────────────────────────────────────────────────────────
+
+   # Instalar appimage-builder (solo primera vez)
+   pip3 install --user appimage-builder
+   export PATH="$HOME/.local/bin:$PATH"
+
+   # Construir
+   ./build_appimage.sh
+
+   ⏱️  Tiempo: ~5-10 minutos
+   📦 Resultado: Lutris-ROM-Manager-1.0.0-x86_64.AppImage (~150MB)
+   
+   Este método incluye TODAS las dependencias dentro del AppImage.
+   El resultado es más pesado pero más compatible.
+
+─────────────────────────────────────────────────────────────────────
+
+✅ PROBAR EL APPIMAGE
+─────────────────────────────────────────────────────────────────────
+
+   chmod +x Lutris-ROM-Manager-*.AppImage
+   ./Lutris-ROM-Manager-*.AppImage
+
+─────────────────────────────────────────────────────────────────────
+
+📤 DISTRIBUIR
+─────────────────────────────────────────────────────────────────────
+
+   El archivo .AppImage es portable y autocontenido.
+   
+   Usuarios solo necesitan:
+   1. Descargar el .AppImage
+   2. chmod +x Lutris-ROM-Manager-*.AppImage
+   3. Ejecutar: ./Lutris-ROM-Manager-*.AppImage
+
+   Funciona en Ubuntu, Debian, Fedora, Arch, Mint, etc.
+
+─────────────────────────────────────────────────────────────────────
+
+📚 DOCUMENTACIÓN
+─────────────────────────────────────────────────────────────────────
+
+   • EMPAQUETADO.md       - Guía completa de empaquetado
+   • README_APPIMAGE.md   - Manual de usuario AppImage
+   • ARQUITECTURA_MODULAR.md - Documentación técnica
+
+─────────────────────────────────────────────────────────────────────
+
+🐛 SOLUCIÓN DE PROBLEMAS
+─────────────────────────────────────────────────────────────────────
+
+   Error: "command not found: appimage-builder"
+   → Instala: pip3 install --user appimage-builder
+   → Agrega al PATH: export PATH="$HOME/.local/bin:$PATH"
+
+   Error: "No module named 'tkinter'"
+   → Instala: sudo apt install python3-tk
+
+   Error: Build falla
+   → Usa build_simple.sh en lugar de build_appimage.sh
+
+   AppImage no ejecuta
+   → chmod +x Lutris-ROM-Manager-*.AppImage
+
+─────────────────────────────────────────────────────────────────────
+
+💡 NOTAS
+─────────────────────────────────────────────────────────────────────
+
+   • build_simple.sh es MÁS RÁPIDO y suficiente para la mayoría
+   • build_appimage.sh crea AppImage más pesado pero más compatible
+   • El AppImage NO modifica el sistema
+   • Funciona desde cualquier ubicación
+   • Configuraciones en ~/.config/lutris_rom_manager/
+
+═══════════════════════════════════════════════════════════════════════
+
+Versión: 1.0.0 | Diciembre 2025 | Carlos

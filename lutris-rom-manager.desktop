@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Lutris ROM Manager
+Comment=Gestiona tus ROMs en Lutris con metadatos automáticos
+Exec=/home/carlos/Descargas/Carpeta nueva/lutris_rom_manager/launch.sh
+Icon=application-x-executable
+Terminal=false
+Categories=Game;Utility;
+Keywords=lutris;roms;games;emulation;
