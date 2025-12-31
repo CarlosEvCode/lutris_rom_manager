@@ -235,9 +235,39 @@ gtk-update-icon-cache -f -t ~/.var/app/net.lutris.Lutris/data/icons/hicolor
 
 ---
 
+## ⚖️ Disclaimer Legal
+
+**IMPORTANTE: Este software es una herramienta de gestión para archivos legalmente adquiridos.**
+
+- ✅ **Uso Permitido**: Gestionar copias de respaldo legítimas de juegos que posees físicamente
+- ✅ **Propósito**: Organizar tu biblioteca legal de juegos retro en Lutris
+- ❌ **NO promueve ni facilita la piratería**: Esta herramienta NO distribuye ROMs ni juegos
+- ⚠️ **Responsabilidad del usuario**: Es tu responsabilidad asegurar que tienes derecho legal a usar las ROMs
+
+**Respecto a las ROMs:**
+- La distribución y descarga de ROMs de juegos que no posees es ilegal en la mayoría de países
+- Este software solo ORGANIZA archivos que ya existen en tu sistema
+- Debes tener copias físicas originales de los juegos que gestionas
+- Respeta las leyes de propiedad intelectual de tu país
+
+**Sobre las APIs utilizadas:**
+- SteamGridDB: API pública y gratuita para metadatos de juegos (requiere registro)
+- Lutris: Software libre y de código abierto (licencia GPLv3)
+
+El autor no se hace responsable del uso indebido de esta herramienta.
+
+---
+
 ## 📝 Licencia
 
-Este proyecto es de código abierto. Úsalo y modifícalo libremente.
+MIT License - Copyright (c) 2025 Carlos
+
+Este proyecto es de código abierto. Ver [LICENSE](LICENSE) para más detalles.
+
+**Dependencias:**
+- CustomTkinter: MIT License
+- Pillow: HPND License (permisiva)
+- Python: PSF License
 
 ---
 
