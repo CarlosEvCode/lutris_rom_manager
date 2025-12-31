@@ -545,104 +545,174 @@ class MainWindow(ctk.CTk):
     
     def _browse_folder(self):
         """Abre diálogo nativo del sistema para seleccionar carpeta"""
+        print("[DEBUG] _browse_folder() llamado - Boton presionado")
         folder = self._native_folder_dialog()
+        print(f"[DEBUG] _native_folder_dialog() retorno: '{folder}'")
         if folder:
             self.rom_folder_var.set(folder)
     
     def _native_folder_dialog(self):
         """Intenta usar diálogo nativo del sistema, fallback a tkinter"""
         import subprocess
+        import os
         import shutil
         
-        # Intentar zenity (GNOME/GTK)
-        if shutil.which('zenity'):
+        print("[DEBUG] _native_folder_dialog() iniciado")
+        
+        # Crear entorno limpio para comandos nativos (sin LD_LIBRARY_PATH del AppImage)
+        clean_env = os.environ.copy()
+        # Remover variables que pueden causar conflictos con bibliotecas del sistema
+        for var in ['LD_LIBRARY_PATH', 'PYTHONHOME', 'PYTHONPATH']:
+            if var in clean_env:
+                print(f"[DEBUG] Removiendo {var} del entorno: {clean_env[var]}")
+                del clean_env[var]
+        
+        # Variable para controlar si algún comando nativo funcionó
+        native_dialog_attempted = False
+        
+        # Verificar si zenity existe y intentar usarlo (GNOME/GTK)
+        zenity_path = shutil.which('zenity')
+        print(f"[DEBUG] shutil.which('zenity') = {zenity_path}")
+        if zenity_path:
+            print(f"[DEBUG] Zenity encontrado: {zenity_path}")
             try:
+                print("[DEBUG] Ejecutando subprocess.run(['zenity', ...]) con entorno limpio")
                 result = subprocess.run(
                     ['zenity', '--file-selection', '--directory', '--title=Selecciona carpeta de ROMs'],
                     capture_output=True,
                     text=True,
-                    timeout=60
+                    timeout=60,
+                    env=clean_env
                 )
-                if result.returncode == 0 and result.stdout.strip():
-                    return result.stdout.strip()
-            except:
+                native_dialog_attempted = True
+                print(f"[DEBUG] zenity retorno: returncode={result.returncode}, stdout='{result.stdout}', stderr='{result.stderr}'")
+                # Retornar resultado (vacío si usuario canceló)
+                return result.stdout.strip()
+            except subprocess.TimeoutExpired:
+                print("[DEBUG] zenity timeout")
                 pass
+            except Exception as e:
+                print(f"[DEBUG] zenity exception: {e}")
+                pass
+        else:
+            print("[DEBUG] Zenity no encontrado en el sistema")
         
-        # Intentar kdialog (KDE)
-        if shutil.which('kdialog'):
+        # Verificar si kdialog existe y intentar usarlo (KDE)
+        kdialog_path = shutil.which('kdialog')
+        print(f"[DEBUG] shutil.which('kdialog') = {kdialog_path}")
+        if kdialog_path:
+            self._log(f"[OK] Kdialog encontrado: {kdialog_path}")
             try:
+                self._log("  Ejecutando kdialog...")
+                print("[DEBUG] Ejecutando subprocess.run(['kdialog', ...]) con entorno limpio")
                 result = subprocess.run(
-                    ['kdialog', '--getexistingdirectory', '.', '--title', 'Selecciona carpeta de ROMs'],
+                    ['kdialog', '--getexistingdirectory', os.path.expanduser('~'), '--title', 'Selecciona carpeta de ROMs'],
                     capture_output=True,
                     text=True,
-                    timeout=60
+            print(f"[DEBUG] Kdialog encontrado: {kdialog_path}")
+            try:
+                print("[DEBUG] Ejecutando subprocess.run(['kdialog', ...]) con entorno limpio")
+                result = subprocess.run(
+                    ['kdialog', '--getexistingdirectory', os.path.expanduser('~'), '--title', 'Selecciona carpeta de ROMs'],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    env=clean_env
                 )
-                if result.returncode == 0 and result.stdout.strip():
-                    return result.stdout.strip()
-            except:
+                native_dialog_attempted = True
+                print(f"[DEBUG] kdialog retorno: returncode={result.returncode}, stdout='{result.stdout}', stderr='{result.stderr}'")
+                # Retornar resultado (vacío si usuario canceló)
+                return result.stdout.strip()
+            except subprocess.TimeoutExpired:
+                print("[DEBUG] kdialog timeout")
                 pass
+            except Exception as e:
+                print(f"[DEBUG] kdialog exception: {e}")
+                pass
+        else:
+            print("[DEBUG] Kdialog no encontrado en el sistema")
         
-        # Fallback a tkinter
-        return filedialog.askdirectory(title="Selecciona la carpeta de ROMs")
-    
-    def _browse_mame(self):
-        """Abre diálogo nativo del sistema para seleccionar archivo MAME"""
-        file = self._native_file_dialog()
-        if file:
+        # Si se intentó un diálogo nativo pero no se completó, o no existen comandos nativos
+        # usar fallback de tkinter
+        print("[DEBUG] Usando fallback tkinter
             self.mame_path_var.set(file)
             self.config_manager.set_mame_executable_path(file)
     
     def _native_file_dialog(self):
         """Intenta usar diálogo nativo del sistema para archivos, fallback a tkinter"""
         import subprocess
+        import os
         import shutil
         
-        # Intentar zenity (GNOME/GTK)
-        if shutil.which('zenity'):
+        # Crear entorno limpio para comandos nativos (sin LD_LIBRARY_PATH del AppImage)
+        clean_env = os.environ.copy()
+        # Remover variables que pueden causar conflictos con bibliotecas del sistema
+        for var in ['LD_LIBRARY_PATH', 'PYTHONHOME', 'PYTHONPATH']:
+            if var in clean_env:
+                del clean_env[var]
+        
+        # Variable para controlar si algún comando nativo funcionó
+        native_dialog_attempted = False
+        
+        # Verificar si zenity existe y intentar usarlo (GNOME/GTK)
+        zenity_path = shutil.which('zenity')
+        if zenity_path:
+            self._log(f"[OK] Zenity encontrado: {zenity_path}")
+            try:
+                self._log("  Ejecutando zenity para archivo...")
+                result = subprocess.run(
+                    ['zenity', '--file-selection', '--title=Selecciona MAME AppImage'],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    env=clean_env
+                )
+                native_dialog_attempted = True
+                self._log(f"  Zenity retorno codigo: {result.returncode}")
+                if result.returncode == 0:
+                    self._log("  [OK] Usuario selecciono archivo con zenity")
+                else:
+                    self._log("  [WARN] Usuario cancelo zenity")
+                # Retornar resultado (vacío si usuario canceló)
             try:
                 result = subprocess.run(
                     ['zenity', '--file-selection', '--title=Selecciona MAME AppImage'],
                     capture_output=True,
                     text=True,
-                    timeout=60
+                    timeout=60,
+                    env=clean_env
                 )
-                if result.returncode == 0 and result.stdout.strip():
-                    return result.stdout.strip()
-            except:
+                native_dialog_attempted = True
+                # Retornar resultado (vacío si usuario canceló)
+                return result.stdout.strip()
+            except subprocess.TimeoutExpired:
                 pass
-        
-        # Intentar kdialog (KDE)
-        if shutil.which('kdialog'):
+            except Exception as e:
+                pass
+                    self._log("  [OK] Usuario selecciono archivo con kdialog")
+                else:
+                    self._log("  [WARN] Usuario cancelo kdialog")
+                # Retornar resultado (vacío si usuario canceló)
+                return result.stdout.strip()
+            except subprocess.TimeoutExpired:
+                self._log("  [ERROR] Kdialog timeout (60s)")
             try:
                 result = subprocess.run(
-                    ['kdialog', '--getopenfilename', '.', '*.AppImage|AppImage Files', '--title', 'Selecciona MAME AppImage'],
+                    ['kdialog', '--getopenfilename', os.path.expanduser('~'), '*.AppImage *.* |All Files'],
                     capture_output=True,
                     text=True,
-                    timeout=60
+                    timeout=60,
+                    env=clean_env
                 )
-                if result.returncode == 0 and result.stdout.strip():
-                    return result.stdout.strip()
-            except:
+                native_dialog_attempted = True
+                # Retornar resultado (vacío si usuario canceló)
+                return result.stdout.strip()
+            except subprocess.TimeoutExpired:
+                pass
+            except Exception as e:
                 pass
         
-        # Fallback a tkinter
-        return filedialog.askopenfilename(
-            title="Selecciona MAME",
-            filetypes=[("AppImage", "*.AppImage"), ("Ejecutables", "mame"), ("Todos", "*.*")]
-        )
-    
-    def _load_last_config(self):
-        pass
-    
-    def _log(self, message, progress=None):
-        self.log_text.configure(state="normal")
-        self.log_text.insert("end", f"{message}\n")
-        self.log_text.see("end")
-        self.log_text.configure(state="disabled")
-        
-        if progress is not None:
-            self.progress_bar.set(progress / 100.0)
-        
+        # Si no existen comandos nativos o fallaron, usar fallback de tkinter
         self.update_idletasks()
     
     def _clear_log(self):
