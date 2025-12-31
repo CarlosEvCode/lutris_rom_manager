@@ -601,14 +601,6 @@ class MainWindow(ctk.CTk):
         kdialog_path = shutil.which('kdialog')
         print(f"[DEBUG] shutil.which('kdialog') = {kdialog_path}")
         if kdialog_path:
-            self._log(f"[OK] Kdialog encontrado: {kdialog_path}")
-            try:
-                self._log("  Ejecutando kdialog...")
-                print("[DEBUG] Ejecutando subprocess.run(['kdialog', ...]) con entorno limpio")
-                result = subprocess.run(
-                    ['kdialog', '--getexistingdirectory', os.path.expanduser('~'), '--title', 'Selecciona carpeta de ROMs'],
-                    capture_output=True,
-                    text=True,
             print(f"[DEBUG] Kdialog encontrado: {kdialog_path}")
             try:
                 print("[DEBUG] Ejecutando subprocess.run(['kdialog', ...]) con entorno limpio")
@@ -634,7 +626,15 @@ class MainWindow(ctk.CTk):
         
         # Si se intentó un diálogo nativo pero no se completó, o no existen comandos nativos
         # usar fallback de tkinter
-        print("[DEBUG] Usando fallback tkinter
+        print("[DEBUG] Usando fallback tkinter")
+        return filedialog.askdirectory(title="Selecciona la carpeta de ROMs")
+    
+    def _browse_mame(self):
+        """Abre diálogo nativo del sistema para seleccionar archivo MAME"""
+        print("[DEBUG] _browse_mame() llamado - Boton presionado")
+        file = self._native_file_dialog()
+        print(f"[DEBUG] _native_file_dialog() retorno: '{file}'")
+        if file:
             self.mame_path_var.set(file)
             self.config_manager.set_mame_executable_path(file)
     
@@ -657,23 +657,6 @@ class MainWindow(ctk.CTk):
         # Verificar si zenity existe y intentar usarlo (GNOME/GTK)
         zenity_path = shutil.which('zenity')
         if zenity_path:
-            self._log(f"[OK] Zenity encontrado: {zenity_path}")
-            try:
-                self._log("  Ejecutando zenity para archivo...")
-                result = subprocess.run(
-                    ['zenity', '--file-selection', '--title=Selecciona MAME AppImage'],
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                    env=clean_env
-                )
-                native_dialog_attempted = True
-                self._log(f"  Zenity retorno codigo: {result.returncode}")
-                if result.returncode == 0:
-                    self._log("  [OK] Usuario selecciono archivo con zenity")
-                else:
-                    self._log("  [WARN] Usuario cancelo zenity")
-                # Retornar resultado (vacío si usuario canceló)
             try:
                 result = subprocess.run(
                     ['zenity', '--file-selection', '--title=Selecciona MAME AppImage'],
@@ -689,13 +672,10 @@ class MainWindow(ctk.CTk):
                 pass
             except Exception as e:
                 pass
-                    self._log("  [OK] Usuario selecciono archivo con kdialog")
-                else:
-                    self._log("  [WARN] Usuario cancelo kdialog")
-                # Retornar resultado (vacío si usuario canceló)
-                return result.stdout.strip()
-            except subprocess.TimeoutExpired:
-                self._log("  [ERROR] Kdialog timeout (60s)")
+        
+        # Verificar si kdialog existe y intentar usarlo (KDE)
+        kdialog_path = shutil.which('kdialog')
+        if kdialog_path:
             try:
                 result = subprocess.run(
                     ['kdialog', '--getopenfilename', os.path.expanduser('~'), '*.AppImage *.* |All Files'],
@@ -713,6 +693,26 @@ class MainWindow(ctk.CTk):
                 pass
         
         # Si no existen comandos nativos o fallaron, usar fallback de tkinter
+        return filedialog.askopenfilename(
+            title="Selecciona MAME",
+            filetypes=[("AppImage", "*.AppImage"), ("Ejecutables", "mame"), ("Todos", "*.*")]
+        )
+    
+    def _load_last_config(self):
+        pass
+    
+    def _log(self, message, progress=None):
+        # Escribir en terminal para debugging
+        print(message)
+        
+        self.log_text.configure(state="normal")
+        self.log_text.insert("end", f"{message}\n")
+        self.log_text.see("end")
+        self.log_text.configure(state="disabled")
+        
+        if progress is not None:
+            self.progress_bar.set(progress / 100.0)
+        
         self.update_idletasks()
     
     def _clear_log(self):
