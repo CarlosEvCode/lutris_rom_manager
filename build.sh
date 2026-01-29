@@ -1,11 +1,11 @@
 #!/bin/bash
-# Script de construcción para Lutris ROM Manager AppImage
+# Script de construcción para L-ROM-Manager AppImage
 # Usa PyInstaller + appimagetool para crear AppImage portable
 
 set -e
 
-APP_NAME="Lutris-ROM-Manager"
-VERSION="1.0.1"
+APP_NAME="L-ROM-Manager"
+VERSION="1.0.2"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  Building ${APP_NAME} v${VERSION}"
@@ -13,8 +13,8 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo ""
 
 # Verificar herramientas requeridas
-if ! command -v python3.8 &> /dev/null; then
-    echo "Error: python3.8 no encontrado"
+if [ ! -d ".venv" ]; then
+    echo "Error: Entorno virtual .venv no encontrado"
     exit 1
 fi
 
@@ -29,12 +29,17 @@ rm -rf build dist AppDir ${APP_NAME}-${VERSION}.AppImage*
 
 # Paso 2: Construir con PyInstaller
 echo "[2/5] Construyendo con PyInstaller..."
-python3.8 -m PyInstaller lutris_rom_manager.spec --noconfirm
+.venv/bin/python -m PyInstaller lutris_rom_manager.spec --noconfirm
 
 # Paso 3: Crear estructura AppDir
 echo "[3/5] Creando estructura AppDir..."
 mkdir -p AppDir/usr/bin
-cp -r dist/lutris-rom-manager/* AppDir/usr/bin/
+# Copiar desde la salida de PyInstaller (puede ser lutris-rom-manager o l-rom-manager)
+if [ -d "dist/l-rom-manager" ]; then
+    cp -r dist/l-rom-manager/* AppDir/usr/bin/
+else
+    cp -r dist/lutris-rom-manager/* AppDir/usr/bin/
+fi
 
 # Crear AppRun
 cat > AppDir/AppRun << 'EOF'
@@ -44,23 +49,23 @@ HERE=${SELF%/*}
 export PATH="${HERE}/usr/bin:${PATH}"
 export LD_LIBRARY_PATH="${HERE}/usr/lib:${LD_LIBRARY_PATH}"
 cd "${HERE}/usr/bin"
-exec "./lutris-rom-manager" "$@"
+exec "./l-rom-manager" "$@"
 EOF
 chmod +x AppDir/AppRun
 
 # Crear .desktop
-cat > AppDir/lutris-rom-manager.desktop << 'EOF'
+cat > AppDir/l-rom-manager.desktop << 'EOF'
 [Desktop Entry]
 Type=Application
-Name=Lutris ROM Manager
-Comment=Gestor de ROMs para Lutris
-Exec=lutris-rom-manager
-Icon=lutris-rom-manager
+Name=L-ROM-Manager
+Comment=Gestor de ROMs
+Exec=l-rom-manager
+Icon=l-rom-manager
 Categories=Game;Utility;
 EOF
 
 # Copiar ícono
-cp icon.png AppDir/lutris-rom-manager.png
+cp icon.png AppDir/l-rom-manager.png
 
 # Paso 4: Crear AppImage
 echo "[4/5] Empaquetando AppImage..."

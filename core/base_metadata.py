@@ -5,11 +5,13 @@ import os
 import sqlite3
 import urllib.request
 import urllib.parse
+import urllib.error
 import json
 import time
 import ssl
 import shutil
 import re
+import random
 from io import BytesIO
 from PIL import Image
 from typing import Optional, Callable, Tuple, Dict
@@ -37,6 +39,64 @@ class BaseMetadataDownloader:
         
         # Correcciones manuales (pueden ser sobrescritas por plataformas)
         self.manual_fixes = {}
+
+    USER_AGENTS = [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0"
+    ]
+
+    def _make_request(self, url_or_request, retry_count=3):
+        """
+        Realiza una petición HTTP robusta con:
+        - Rotación de User-Agent
+        - Manejo de Rate Limiting (429) y errores 403
+        - Reintentos exponenciales
+        """
+        req = url_or_request
+        if isinstance(req, str):
+            req = urllib.request.Request(req)
+        
+        # Rotar User-Agent
+        ua = random.choice(self.USER_AGENTS)
+        req.add_header('User-Agent', ua)
+        
+        delay = 1
+        for attempt in range(retry_count + 1):
+            try:
+                # Pequeño delay global para no saturar (jitter)
+                time.sleep(0.5 + random.random() * 0.5)
+                
+                return urllib.request.urlopen(req, context=self.ctx, timeout=30)
+            
+            except urllib.error.HTTPError as e:
+                if e.code == 429: # Rate Limit
+                    wait_time = delay * (2 ** attempt)
+                    self._log(f"⚠️ Rate limit (429). Esperando {wait_time}s...")
+                    time.sleep(wait_time)
+                    continue
+                elif e.code == 403: # Forbidden
+                    self._log(f"❌ Error 403 Forbidden. Intento {attempt+1}/{retry_count+1}")
+                    if attempt < retry_count:
+                        time.sleep(delay * 2)
+                        continue
+                    else:
+                        self._log("   Posible bloqueo de seguridad (WAF/Fortinet).")
+                        raise e
+                elif e.code in [500, 502, 503, 504]: # Server Error
+                    time.sleep(delay)
+                    continue
+                else:
+                    raise e
+            except Exception as e:
+                self._log(f"⚠️ Error de conexión: {e}")
+                if attempt < retry_count:
+                    time.sleep(delay)
+                    continue
+                raise e
+        raise Exception("Max retries exceeded")
     
     def _log(self, message: str, progress: Optional[int] = None):
         """Envía mensaje al callback"""
@@ -72,7 +132,7 @@ class BaseMetadataDownloader:
         
         try:
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, context=self.ctx, timeout=10) as r:
+            with self._make_request(req) as r:
                 return json.loads(r.read().decode())
         except Exception as e:
             self._log(f"Error buscando '{query}': {e}")
@@ -90,21 +150,21 @@ class BaseMetadataDownloader:
                 f"{base}/grids/game/{game_id}?dimensions=600x900&styles=alternate,material",
                 headers=headers
             )
-            with urllib.request.urlopen(req, context=self.ctx, timeout=10) as resp:
+            with self._make_request(req) as resp:
                 data = json.loads(resp.read().decode())
                 if data.get('data'):
                     urls['cover'] = data['data'][0]['url']
             
             # Banner
             req = urllib.request.Request(f"{base}/heroes/game/{game_id}", headers=headers)
-            with urllib.request.urlopen(req, context=self.ctx, timeout=10) as resp:
+            with self._make_request(req) as resp:
                 data = json.loads(resp.read().decode())
                 if data.get('data'):
                     urls['banner'] = data['data'][0]['url']
             
             # Icon
             req = urllib.request.Request(f"{base}/icons/game/{game_id}", headers=headers)
-            with urllib.request.urlopen(req, context=self.ctx, timeout=10) as resp:
+            with self._make_request(req) as resp:
                 data = json.loads(resp.read().decode())
                 if data.get('data'):
                     urls['icon'] = data['data'][0]['url']
@@ -117,8 +177,9 @@ class BaseMetadataDownloader:
     def _download_file(self, url: str, path: str) -> bool:
         """Descarga archivo"""
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, context=self.ctx, timeout=30) as r:
+            # make_request ya añade User-Agent
+            req = urllib.request.Request(url)
+            with self._make_request(req) as r:
                 with open(path, 'wb') as f:
                     f.write(r.read())
             return True
@@ -129,8 +190,8 @@ class BaseMetadataDownloader:
     def _download_and_convert_icon(self, url: str, save_path: str) -> bool:
         """Descarga y convierte icono a PNG"""
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, context=self.ctx, timeout=30) as response:
+            req = urllib.request.Request(url)
+            with self._make_request(req) as response:
                 img_data = response.read()
                 image = Image.open(BytesIO(img_data))
                 image.save(save_path, "PNG")

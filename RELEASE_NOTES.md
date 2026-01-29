@@ -1,8 +1,8 @@
-# 🎮 Lutris ROM Manager v1.0.0
+# 🎮 L-ROM-Manager v1.0.2
 
-## Primera Versión Estable
+## Nueva Versión con Mejoras de Conexión
 
-Gestor visual de ROMs para Lutris con interfaz moderna y descarga automática de metadatos.
+Se han solucionado los problemas de bloqueo (error 403) con la API de SteamGridDB implementando un sistema de peticiones más robusto.
 
 ---
 
@@ -28,21 +28,21 @@ Gestor visual de ROMs para Lutris con interfaz moderna y descarga automática de
 
 ### Método 1: AppImage (Recomendado)
 
-1. **Descarga** el archivo `Lutris-ROM-Manager-1.0.0.AppImage`
+1. **Descarga** el archivo `L-ROM-Manager-1.0.0.AppImage`
 2. **Dale permisos de ejecución**:
    ```bash
-   chmod +x Lutris-ROM-Manager-1.0.0.AppImage
+   chmod +x L-ROM-Manager-1.0.0.AppImage
    ```
 3. **Ejecuta**:
    ```bash
-   ./Lutris-ROM-Manager-1.0.0.AppImage
+   ./L-ROM-Manager-1.0.0.AppImage
    ```
 
 ### Método 2: Desde código fuente
 
 ```bash
-git clone https://github.com/TU_USUARIO/lutris_rom_manager.git
-cd lutris_rom_manager
+git clone https://github.com/TU_USUARIO/l-rom-manager.git
+cd l-rom-manager
 pip install -r requirements.txt
 python3 main.py
 ```
@@ -129,6 +129,12 @@ Ver [LICENSE](LICENSE) para detalles completos.
 
 ## 📝 Notas de la Versión
 
+### Lo Nuevo en v1.0.2
+
+- 🔐 **Corrección Crítica de API**: Solucionado el error "403 Forbidden" (Fortinet) al conectar con SteamGridDB.
+- 🔄 **Rotación de User-Agent**: Ahora la app simula ser un navegador real para evitar bloqueos.
+- ⏱️ **Rate Limiting Inteligente**: Mejor manejo de límites de peticiones para evitar baneos temporales.
+
 ### Lo Nuevo en v1.0.0
 
 - ✅ Primera versión estable
@@ -180,4 +186,4 @@ Ver [LICENSE](LICENSE) para detalles completos.
 
 ---
 
-**¡Gracias por usar Lutris ROM Manager! 🎮✨**
+**¡Gracias por usar L-ROM-Manager! 🎮✨**
