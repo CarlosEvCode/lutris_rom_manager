@@ -129,7 +129,14 @@ Instalación de dependencias:
 sudo apt install python3-tk python3-pil
 
 # Fedora
-sudo dnf install python3-tkinter python3-pillow
+sudo dnf install python3-tkinter python3-pillowcarlos@carlos-VirtualBox:~/Descargas/Carpeta nueva/lutris_rom_manager$ ./Lutris-ROM-Manager-1.0.0.AppImage 
+X Error of failed request:  BadLength (poly request too large or internal Xlib length error)
+  Major opcode of failed request:  140 (RENDER)
+  Minor opcode of failed request:  20 (RenderAddGlyphs)
+  Serial number of failed request:  4807
+  Current serial number in output stream:  4819
+carlos@carlos-VirtualBox:~/Descargas/Carpeta nueva/lutris_rom_manager$ 
+
 
 # Arch
 sudo pacman -S tk python-pillow

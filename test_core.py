@@ -32,7 +32,7 @@ def test_platforms():
     print()
 
 if __name__ == "__main__":
-    print("🧪 Lutris ROM Manager - Test de Funcionalidad Core\n")
+    print("🧪 L-ROM-Manager - Test de Funcionalidad Core\n")
     
     test_config()
     test_detector()

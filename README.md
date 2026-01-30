@@ -1,8 +1,8 @@
-# 🎮 Lutris ROM Manager
+# 🎮 L-ROM-Manager
 
-**Aplicación gráfica moderna para gestionar tus ROMs en Lutris con un solo clic.**
+**Aplicación gráfica moderna para gestionar tus ROMs con un solo clic.**
 
-Inyecta juegos de múltiples plataformas en Lutris y descarga automáticamente sus metadatos (covers, banners, iconos) desde SteamGridDB.
+Inyecta juegos de múltiples plataformas y descarga automáticamente sus metadatos (covers, banners, iconos) desde SteamGridDB.
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![CustomTkinter](https://img.shields.io/badge/CustomTkinter-5.2+-green.svg)
@@ -28,7 +28,6 @@ Inyecta juegos de múltiples plataformas en Lutris y descarga automáticamente s
 ### Requisitos
 
 - Python 3.8 o superior
-- Lutris instalado (Nativo o Flatpak)
 - Cuenta en [SteamGridDB](https://www.steamgriddb.com) (API Key gratuita)
 
 ### Pasos
@@ -37,20 +36,20 @@ Inyecta juegos de múltiples plataformas en Lutris y descarga automáticamente s
 
 ```bash
 cd ~/Descargas
-# El proyecto ya está en: lutris_rom_manager/
+# El proyecto ya está en: l-rom-manager/
 ```
 
 2. **Instala las dependencias**
 
 ```bash
-cd lutris_rom_manager
+cd l-rom-manager
 pip install -r requirements.txt
 ```
 
 O si prefieres usar un entorno virtual:
 
 ```bash
-cd lutris_rom_manager
+cd l-rom-manager
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -130,7 +129,7 @@ Esto permite detectar los nombres reales de los juegos arcade en lugar de usar s
 ## 📁 Estructura del Proyecto
 
 ```
-lutris_rom_manager/
+l-rom-manager/
 ├── main.py                      # Punto de entrada
 ├── requirements.txt             # Dependencias
 ├── README.md                    # Este archivo
@@ -138,7 +137,7 @@ lutris_rom_manager/
 ├── core/                        # Lógica del negocio
 │   ├── __init__.py
 │   ├── config_manager.py        # Gestor de configuración
-│   ├── lutris_detector.py       # Detección de Lutris
+│   ├── lutris_detector.py       # Detección de plataformas
 │   ├── platforms.py             # Configuración de plataformas
 │   ├── rom_injector.py          # Inyección de ROMs
 │   └── metadata_downloader.py   # Descarga de metadatos
@@ -155,16 +154,14 @@ lutris_rom_manager/
 La configuración se guarda automáticamente en:
 
 ```
-~/.config/lutris-visual-manager/config.json
+~/.config/l-rom-manager/config.json
 ```
 
 Este archivo contiene:
 - API Key de SteamGridDB
-- Última instalación de Lutris usada (Nativo/Flatpak)
+- Última instalación usada
 - Últimas carpetas de ROMs por plataforma
 - Ruta del ejecutable MAME
-
-**Nota:** Esta configuración es compatible con `lutris-visual-manager`.
 
 ---
 

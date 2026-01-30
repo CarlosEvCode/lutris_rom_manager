@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Lutris ROM Manager
-Aplicación para gestionar ROMs y metadatos en Lutris
+L-ROM-Manager
+Aplicación para gestionar ROMs y metadatos
 
 Autor: Carlos
 Versión: 1.0.0

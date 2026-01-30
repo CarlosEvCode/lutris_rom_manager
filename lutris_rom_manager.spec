@@ -33,7 +33,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='lutris-rom-manager',
+    name='l-rom-manager',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

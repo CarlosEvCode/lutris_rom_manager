@@ -1,4 +1,4 @@
 """
-Lutris ROM Manager - GUI Module
+L-ROM-Manager - GUI Module
 Interfaz gráfica con CustomTkinter
 """

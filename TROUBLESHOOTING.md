@@ -1,4 +1,4 @@
-# Lutris ROM Manager - Solución de Problemas
+# L-ROM-Manager - Solución de Problemas
 
 ## Error: "No module named pip"
 
@@ -9,7 +9,7 @@ ModuleNotFoundError: No module named 'customtkinter'
 ```
 
 ### Causa
-El AppImage necesita instalar dependencias Python la primera vez que se ejecuta, pero tu sistema no tiene `pip` instalado.
+La aplicación necesita instalar dependencias Python la primera vez que se ejecuta, pero tu sistema no tiene `pip` instalado.
 
 ### Solución
 

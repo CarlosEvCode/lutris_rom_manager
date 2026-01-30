@@ -1,5 +1,5 @@
 """
-Ventana Principal del Lutris ROM Manager
+Ventana Principal del L-ROM-Manager
 Interfaz gráfica con CustomTkinter
 """
 import customtkinter as ctk
@@ -24,7 +24,7 @@ class MainWindow(ctk.CTk):
         super().__init__()
         
         # Configuración de la ventana
-        self.title("Lutris ROM Manager")
+        self.title("L-ROM-Manager")
         self.geometry("900x700")
         self.minsize(800, 600)
         
@@ -73,7 +73,7 @@ class MainWindow(ctk.CTk):
         
         title_label = ctk.CTkLabel(
             header_frame,
-            text="Lutris ROM Manager",
+            text="L-ROM-Manager",
             font=ctk.CTkFont(size=20, weight="bold")
         )
         title_label.pack(side="left")
