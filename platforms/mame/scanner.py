@@ -6,15 +6,60 @@ import os
 import re
 
 class MAMEScanner:
-    """Scanner para obtener nombres reales de ROMs de MAME"""
+    """Scanner para obtener nombres reales de ROMs de MAME usando batch listfull"""
     
     def __init__(self, mame_appimage_path: str):
         self.mame_path = mame_appimage_path
+        self._db_cache = {}  # Cache {slug: real_name}
+        self._db_loaded = False
+    
+    def _load_mame_db(self):
+        """Carga la base de datos completa de MAME en memoria"""
+        if self._db_loaded:
+            return
+
+        print("⏳ Cargando base de datos de MAME (esto demora unos segundos la primera vez)...")
+        try:
+            # Ejecutar -listfull una sola vez para TODO el set
+            result = subprocess.run(
+                [self.mame_path, '-listfull'],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
+            
+            if result.returncode != 0:
+                print("❌ Error ejecutando MAME -listfull")
+                return
+            
+            # Parsear la salida masiva
+            count = 0
+            for line in result.stdout.splitlines():
+                parts = line.split(maxsplit=1)
+                if len(parts) >= 2:
+                    slug = parts[0].strip()
+                    raw_name = parts[1].strip()
+                    
+                    # Extraer comillas si existen
+                    match = re.search(r'"([^"]+)"', raw_name)
+                    if match:
+                        full_name = match.group(1)
+                    else:
+                        full_name = raw_name
+                    
+                    self._db_cache[slug] = self._clean_mame_name(full_name)
+                    count += 1
+            
+            self._db_loaded = True
+            print(f"✅ Base de datos MAME cargada: {count} juegos procesados")
+            
+        except Exception as e:
+            print(f"⚠️ Error cargando DB de MAME: {e}")
     
     def scan_roms(self, rom_folder: str) -> dict:
         """
-        Escanea ROMs y obtiene sus nombres reales usando MAME
-        Retorna diccionario: {slug: real_name}
+        Escanea ROMs y obtiene sus nombres reales usando la DB en memoria
         """
         if not os.path.exists(self.mame_path):
             raise FileNotFoundError(f"MAME AppImage no encontrado: {self.mame_path}")
@@ -22,50 +67,30 @@ class MAMEScanner:
         if not os.path.exists(rom_folder):
             raise FileNotFoundError(f"Carpeta de ROMs no encontrada: {rom_folder}")
         
-        # Listar archivos .zip y .7z
+        # Cargar DB (una sola vez)
+        self._load_mame_db()
+        
+        # Listar archivos
         files = [f for f in os.listdir(rom_folder) 
                 if f.lower().endswith(('.zip', '.7z'))]
         
         if not files:
             return {}
         
-        # Mapear cada ROM a su nombre real
         game_map = {}
         for filename in files:
             slug = os.path.splitext(filename)[0]
-            real_name = self._get_mame_name(slug)
+            
+            # Búsqueda instantánea en memoria
+            real_name = self._db_cache.get(slug)
+            
             if real_name:
                 game_map[slug] = real_name
+            else:
+                # Si no se encuentra, usar el slug
+                pass
         
         return game_map
-    
-    def _get_mame_name(self, slug: str) -> str:
-        """Obtiene el nombre real de un ROM usando MAME -listfull <slug>"""
-        try:
-            result = subprocess.run(
-                [self.mame_path, '-listfull', slug],
-                capture_output=True,
-                text=True,
-                timeout=30  # MAME puede tardar en arrancar
-            )
-            
-            if result.returncode != 0:
-                return None
-            
-            # Parsear la salida
-            # Formato: slug    "Full Name (Region) [Other Info]"
-            for line in result.stdout.splitlines():
-                if line.startswith(slug):
-                    # Extraer texto entre comillas
-                    match = re.search(r'"([^"]+)"', line)
-                    if match:
-                        full_text = match.group(1)
-                        # Limpiar el nombre
-                        return self._clean_mame_name(full_text)
-        except:
-            pass
-        
-        return None
     
     def _clean_mame_name(self, name: str) -> str:
         """Limpia el nombre extraído de MAME"""
@@ -80,7 +105,6 @@ class MAMEScanner:
         for sep in [" - ", ": "]:
             if sep in name:
                 parts = name.split(sep)
-                # Tomar la parte más larga o la primera si es significativa
                 if len(parts[0]) > 2:
                     name = parts[0].strip()
                     break
@@ -88,6 +112,11 @@ class MAMEScanner:
         return name
     
     def get_real_name(self, slug: str) -> str:
-        """Obtiene nombre real de un ROM específico"""
-        return self._get_mame_name(slug) or slug
+        """Obtiene nombre real (requiere cargar DB previamente)"""
+        # Si la DB no está cargada, intentamos cargarla, aunque este método
+        # raramente se llama de forma aislada en el flujo actual
+        if not self._db_loaded:
+            self._load_mame_db()
+            
+        return self._db_cache.get(slug) or slug
 
