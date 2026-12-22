@@ -103,6 +103,7 @@ La aplicación recuerda la última carpeta usada para cada plataforma.
 ### 5️⃣ Opciones Adicionales
 
 - **🧹 Limpiar juegos existentes** - Elimina todos los juegos del runner antes de inyectar (recomendado para evitar duplicados)
+- **🔎 Búsqueda en subcarpetas** - Permite agregar todos los juegos organizados en subcarpetas de la plataforma seleccionada (desactivado para MAME)
 
 ### 6️⃣ Opciones Especiales (MAME)
 
