@@ -126,6 +126,7 @@ class MainWindow(ctk.CTk):
         self.mame_path_var = ctk.StringVar(value=self.config_manager.get_mame_executable_path())
         self.clean_old_var = ctk.BooleanVar(value=True)
         self.use_mame_scanner_var = ctk.BooleanVar(value=False)
+        self.recursive_search_var = ctk.BooleanVar(value=False)
         
         self.is_processing = False
         
@@ -315,6 +316,13 @@ class MainWindow(ctk.CTk):
             width=100
         ).pack(side="right")
         
+        self.recursive_check = ctk.CTkCheckBox(
+            rom_folder_frame,
+            text = "Buscar en subcarpetas",
+            variable=self.recursive_search_var,
+            font=ctk.CTkFont(size=11)
+        )
+
         # Sección 3: Extensiones
         ext_frame = ctk.CTkFrame(self.main_container)
         ext_frame.pack(fill="x", pady=(0, 15))
@@ -542,6 +550,14 @@ class MainWindow(ctk.CTk):
             self.special_options_frame.pack(fill="x", pady=(0, 15), before=self.options_frame)
         else:
             self.special_options_frame.pack_forget()
+
+        # Mostrar/ocultar busqueda recursiva (desaconsejado para MAME)
+        if config.get("supports_recursive", True):
+            self.recursive_check.pack(anchor="w", padx=15, pady=(0, 15))
+        else:
+            self.recursive_search_var.set(False)
+            self.recursive_check.pack_forget()
+
     
     def _browse_folder(self):
         """Abre diálogo nativo del sistema para seleccionar carpeta"""
@@ -822,7 +838,7 @@ class MainWindow(ctk.CTk):
                 )
                 
                 # Configuración especial para MAME
-                kwargs = {}
+                kwargs = {'recursive': self.recursive_search_var.get()}
                 if platform_id == "mame" and self.use_mame_scanner_var.get():
                     mame_path = self.mame_path_var.get()
                     if mame_path and os.path.exists(mame_path):

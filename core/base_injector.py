@@ -105,12 +105,23 @@ class BaseInjector:
         
         # Listar archivos
         try:
+            recursive = kwargs.get('recursive', False)
+            if recursive:
+                rom_files = []
+                for root, _dirs, files in os.walk(self.rom_folder, followlinks=False):
+                    for f in files:
+                        if any(f.lower().endswith(ext) for ext in extensions):
+                            rel = os.path.relpath(os.path.join(root, f), self.rom_folder)
+                            rom_files.append(rel)
+            else:
+                rom_files = [f for f in os.listdir(self.rom_folder) 
+                                        if any(f.lower().endswith(ext) for ext in extensions)]
+
             files = os.listdir(self.rom_folder)
         except Exception as e:
             return (0, f"Error leyendo carpeta: {e}")
         
         # Filtrar por extensión
-        rom_files = [f for f in files if any(f.lower().endswith(ext) for ext in extensions)]
         total_files = len(rom_files)
         
         if total_files == 0:
@@ -121,14 +132,16 @@ class BaseInjector:
         # Obtener game_map del scanner si está disponible
         game_map = kwargs.get('game_map', {})
         
-        for idx, filename in enumerate(rom_files):
+        for idx, rel_path in enumerate(rom_files):
             try:
+                filename = os.path.basename(rel_path)
+
                 game_slug = os.path.splitext(filename)[0]
                 
                 # Usar nombre del game_map si está disponible (MAME scanner)
                 game_name = game_map.get(game_slug, game_slug)
                 
-                full_rom_path = os.path.join(self.rom_folder, filename)
+                full_rom_path = os.path.join(self.rom_folder, rel_path)
                 
                 unique_time = current_time + count
                 
@@ -143,7 +156,7 @@ class BaseInjector:
                 self._log(f"Agregado: {game_name}", progress)
                 
             except Exception as e:
-                error_msg = f"Error con {filename}: {e}"
+                error_msg = f"Error con {rel_path}: {e}"
                 errors.append(error_msg)
                 self._log(error_msg)
         

@@ -16,6 +16,7 @@ class MAMEPlatform(BasePlatform):
             'platform_name': 'Arcade',
             'extensions': ['.zip', '.7z'],
             'has_special_features': True,
+            'supports_recursive': False,
             'disable_runtime': False
         }
     

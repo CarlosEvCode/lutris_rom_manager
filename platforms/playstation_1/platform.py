@@ -13,7 +13,7 @@ class PlayStation1Platform(BasePlatform):
         return {
             'runner': 'duckstation',
             'platform_name': 'Sony PlayStation',
-            'extensions': ['.chd', '.cue', '.bin', '.pbp'],
+            'extensions': ['.chd', '.cue', '.bin', '.pbp', '.ecm'],
             'has_special_features': False,
             'disable_runtime': False
         }
@@ -46,5 +46,5 @@ class PlayStation1Platform(BasePlatform):
             'name': 'PlayStation 1',
             'runner': 'DuckStation',
             'icon': '🎮',
-            'extensions': '.chd, .cue, .bin, .pbp'
+            'extensions': '.chd, .cue, .bin, .pbp, .ecm'
         }
